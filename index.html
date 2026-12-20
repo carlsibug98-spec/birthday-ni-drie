@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday — Level 20 Unlocked · a voxel birthday cake baked live</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="letter-fonts.css">
+<style>
+  :root { --mono: "JetBrains Mono", "Cascadia Code", "SF Mono", "Fira Code", Consolas, "Liberation Mono", monospace; --disp: "Arial Black", "Segoe UI Black", "Helvetica Neue", Impact, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05020c; overflow: hidden; color: #f6e9f1; font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #05020c; touch-action: none; cursor: grab; }
+  #gl.pointing { cursor: pointer; }
+  #gl.grabbing, #gl.pointing.grabbing { cursor: grabbing; }
+
+  #brand { position: fixed; left: 24px; top: 20px; z-index: 6; pointer-events: none; display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .17em; text-transform: uppercase; color: rgba(255,244,250,.88); max-width: 70vw; }
+  #brand i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #ff4f7d; box-shadow: 0 0 14px #ff4f7d; animation: pulse 2.6s ease-in-out infinite; }
+  #brand span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(.78); } }
+
+  #badge { position: fixed; right: 24px; top: 20px; z-index: 6; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+    background: rgba(22,12,28,.55); border: 1px solid rgba(255,255,255,.10); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #ffd7a1; white-space: nowrap; transition: background .5s, border-color .5s, color .5s; }
+  #badge b { color: #ff7d9d; letter-spacing: .08em; }
+  #badge.live { background: rgba(255,79,125,.16); border-color: rgba(255,120,150,.45); color: #fff0f4; }
+
+  /* headline reveal */
+  #reveal { position: fixed; left: 0; right: 0; top: clamp(48px, 7.2vh, 92px); z-index: 4; pointer-events: none; text-align: center; padding: 0 16px;
+    opacity: 0; transform: translateY(14px) scale(.92); filter: blur(8px); transition: opacity .7s ease, transform .9s cubic-bezier(.16,1.3,.3,1), filter .7s ease; }
+  #reveal.show { opacity: 1; transform: none; filter: none; }
+  #headline { margin: 0; font-family: var(--disp); font-weight: 900; font-size: clamp(24px, 4.4vw, 54px); line-height: 1.02; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere;
+    background: linear-gradient(95deg, #ff7ea1 0%, #ffd77a 26%, #fff3d6 42%, #ff8bb0 62%, #ffcf6e 82%, #ff7ea1 100%); background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 5s linear infinite;
+    filter: drop-shadow(0 4px 26px rgba(255,80,130,.42)) drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+  @keyframes shine { to { background-position: -220% 0; } }
+  #subline { margin: 8px auto 0; max-width: 92vw; font-size: clamp(9px, 1.18vw, 11.5px); line-height: 1.5; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,232,240,.84); text-shadow: 0 1px 10px rgba(0,0,0,.9); text-wrap: balance; }
+
+  #scrim { position: fixed; left: 0; right: 0; bottom: 0; height: 200px; z-index: 4; pointer-events: none;
+    background: linear-gradient(to top, rgba(4,2,10,.92) 0%, rgba(4,2,10,.55) 44%, rgba(4,2,10,0) 100%); }
+  #dock { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; width: max-content; max-width: 96vw; }
+  #hint { max-width: 92vw; font-size: 10.5px; letter-spacing: .07em; line-height: 1.6; color: rgba(255,255,255,.58); text-align: center; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0,0,0,.9); transition: opacity .4s; }
+  #hint b { color: rgba(255,226,234,.92); font-weight: 600; }
+  #buttons { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 999px; background: rgba(22,13,27,.66); border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 12px 36px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); pointer-events: auto; max-width: 96vw; }
+  .pill { appearance: none; border: 1px solid transparent; background: transparent; color: #f6eaf1; font: 600 11.5px/1 var(--mono); letter-spacing: .03em;
+    display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px 10px 12px; border-radius: 999px; cursor: pointer; transition: background .18s, border-color .18s, color .18s, transform .15s, box-shadow .25s; white-space: nowrap; }
+  .pill:hover { background: rgba(255,255,255,.10); }
+  .pill:active { transform: scale(.95); }
+  .pill:focus-visible { outline: 2px solid #ff9ab6; outline-offset: 2px; }
+  .pill svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; }
+  .pill.primary { color: #2a0713; background: linear-gradient(180deg, #ffd0a0, #ff8fb0 55%, #ff6f97); border-color: rgba(255,255,255,.4); box-shadow: 0 4px 18px rgba(255,90,135,.45), inset 0 1px 0 rgba(255,255,255,.55); padding: 10px 18px 10px 14px; }
+  .pill.primary:hover { background: linear-gradient(180deg, #ffe0b8, #ffa2bf 55%, #ff80a5); box-shadow: 0 6px 24px rgba(255,100,145,.6), inset 0 1px 0 rgba(255,255,255,.6); }
+  .pill.primary.done { color: #fbe9f0; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); box-shadow: none; }
+  .pill.primary.done:hover { background: rgba(255,255,255,.15); }
+  .pill.on { color: #ffd7df; border-color: rgba(255,92,124,.46); background: rgba(255,70,115,.15); }
+  .pill.attn { animation: wiggle 2.4s ease-in-out infinite; border-color: rgba(255,200,130,.42); }
+  @keyframes wiggle { 0%,88%,100% { box-shadow: 0 0 0 0 rgba(255,180,120,0); } 93% { box-shadow: 0 0 0 5px rgba(255,180,120,.16); } }
+  .pill[disabled] { opacity: .45; cursor: default; }
+  .pill kbd { font: 500 9.5px/1 var(--mono); color: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.16); border-radius: 4px; padding: 2px 4px; margin-left: 1px; }
+  .pill.primary kbd { color: rgba(42,7,19,.6); border-color: rgba(42,7,19,.25); }
+  .pill.primary.done kbd { color: rgba(255,255,255,.45); border-color: rgba(255,255,255,.18); }
+
+  /* letter modal — a real sheet of folded ivory letter paper (with two sheets beneath and a wax seal) that slides up from below as the envelope opens */
+  #letter { --pad-x: clamp(22px, 5.6vw, 46px); --hand: "Caveat", "Segoe Print", "Bradley Hand", "Segoe UI Emoji", "Apple Color Emoji", cursive; position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: clamp(12px, 3vw, 26px);
+    background: radial-gradient(100% 85% at 50% 42%, rgba(56,42,30,.55) 0%, rgba(18,13,10,.82) 58%, rgba(5,4,4,.93) 100%);
+    backdrop-filter: blur(14px) saturate(.9); -webkit-backdrop-filter: blur(14px) saturate(.9); overflow: hidden;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .24s ease .10s, visibility 0s linear .35s; }
+  #letter.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .32s ease, visibility 0s linear 0s; }
+  .card { position: relative; width: min(610px, 100%); max-height: min(88vh, 780px); max-height: min(88dvh, 780px); display: flex; flex-direction: column; overflow: hidden; border-radius: 6px; color: #2f241b;
+    background-color: #efe4d0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(125% 95% at 18% 0%, rgba(255,252,244,.95) 0%, rgba(255,252,244,0) 58%),
+      radial-gradient(115% 100% at 50% 52%, rgba(255,250,240,.28) 0%, rgba(255,250,240,0) 52%, rgba(94,66,36,.22) 100%);
+    background-size: 200px 200px, auto, auto; background-repeat: repeat, no-repeat, no-repeat;
+    box-shadow:
+      3px 4px 0 -1px #e6dbc5, 3px 4px 0 0 rgba(25,17,10,.28),
+      6px 8px 0 -1px #d6c8ae, 6px 8px 0 0 rgba(25,17,10,.22),
+      0 30px 80px rgba(0,0,0,.64), 0 10px 26px rgba(0,0,0,.42);
+    transform: translateY(114vh) rotate(2.2deg); transition: transform .34s cubic-bezier(.5,0,.85,.4); will-change: transform; }
+  #letter.open .card { transform: translateY(0) rotate(-.4deg); transition: transform .80s cubic-bezier(.16,1.08,.3,1) .12s; }
+  /* the two long fold creases of a letter that was folded in thirds, plus a gentle edge burn */
+  .card::before { content: ""; position: absolute; inset: 0; z-index: 6; border-radius: 6px; pointer-events: none;
+    background: linear-gradient(to bottom, transparent 0, transparent calc(33.33% - 2px), rgba(84,60,34,.13) calc(33.33% - 1px), rgba(255,255,255,.55) calc(33.33% + 1px), transparent calc(33.33% + 3px), transparent calc(66.66% - 2px), rgba(84,60,34,.12) calc(66.66% - 1px), rgba(255,255,255,.48) calc(66.66% + 1px), transparent calc(66.66% + 3px), transparent 100%);
+    box-shadow: inset 0 0 54px rgba(92,64,34,.16), inset 0 0 0 1px rgba(255,255,255,.26); }
+
+  .card-bar { flex: none; position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px var(--pad-x) 6px; }
+  .card .kicker { display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 10px/1.2 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #7a6650; white-space: nowrap; }
+  .card .kicker::before { content: ""; flex: none; width: 16px; height: 1px; background: rgba(104,82,56,.6); }
+  .card .kicker span { flex: none; }
+  .card .kicker b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px 2px; border-bottom: 1px solid rgba(122,96,62,.45); color: #2a2018; font: 700 clamp(19px, 4.2vw, 24px)/1 var(--hand); letter-spacing: .01em; text-transform: none; transform: translateY(1px); }
+  #cardClose { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid rgba(74,56,36,.24); background: rgba(255,251,242,.58); color: #4b3a2a; cursor: pointer; display: grid; place-items: center;
+    box-shadow: 0 1px 3px rgba(60,40,20,.10), inset 0 1px 0 rgba(255,255,255,.6); transition: background .2s, color .2s, border-color .2s, transform .18s, box-shadow .2s; }
+  #cardClose svg { width: 14px; height: 14px; display: block; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; }
+  #cardClose:hover { background: #fffaf0; color: #1f1710; border-color: rgba(74,56,36,.46); transform: scale(1.06); box-shadow: 0 4px 12px rgba(40,25,10,.18); }
+  #cardClose:active { transform: scale(.94); }
+  #cardClose:focus-visible { outline: 2px solid #9a7b4d; outline-offset: 2px; }
+
+  /* only the letter copy scrolls; its native scrollbar is hidden and replaced by a slim ink thumb that fades away when idle */
+  .letter-scroll-wrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+  .letter-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; outline: none; }
+  .letter-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  .letter-scroll:focus-visible:not(.no-ring) { outline: 2px solid rgba(138,104,58,.6); outline-offset: -6px; border-radius: 10px; }
+  .letter-scroll-wrap.can-up .letter-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 100%); }
+  .letter-scroll-wrap.can-down .letter-scroll { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%); }
+  .letter-scroll-wrap.can-up.can-down .letter-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); }
+  .scroll-rail { position: absolute; top: 8px; bottom: 14px; right: 13px; width: 4px; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .42s ease; }
+  #letter.scrolling .scroll-rail { opacity: 1; transition-duration: .12s; }
+  .scroll-thumb { position: absolute; left: 0; top: 0; width: 100%; height: 36px; border-radius: 999px; background: linear-gradient(180deg, #a58a68 0%, #6b5239 100%); box-shadow: 0 0 0 1px rgba(255,250,238,.35), 0 1px 4px rgba(50,32,14,.3); will-change: transform; }
+
+  .letter-inner { padding: 4px var(--pad-x) 28px; }
+  .card h2 { margin: 2px 0 6px; font-family: var(--hand); font-weight: 700; font-size: clamp(32px, 5.6vw, 44px); line-height: 1.02; letter-spacing: .005em; color: #271d15; text-wrap: balance; }
+  #letterBody p { margin: 0 0 6px; font-family: var(--hand); font-weight: 500; font-size: clamp(21px, 3.15vw, 25px); line-height: 1.34; letter-spacing: .002em; color: #2f241b; text-wrap: pretty; }
+  #letterBody p:last-child { margin-bottom: 0; }
+  .sign { margin-top: 14px; font-family: var(--hand); color: #35281e; text-align: right; transform: rotate(-1.1deg); transform-origin: 100% 100%; }
+  .sign > span { display: block; }
+  .sign .sign-from { font-weight: 500; font-size: clamp(19px, 2.9vw, 23px); line-height: 1.12; color: #46362a; }
+  .sign .sign-name { font-weight: 700; font-size: clamp(30px, 4.6vw, 38px); line-height: 1.02; color: #241a13; letter-spacing: .01em; }
+  .letter-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; }
+  .waxSeal { position: relative; width: 50px; height: 50px; display: grid; place-items: center; color: rgba(255,230,208,.86); border-radius: 47% 53% 51% 49% / 52% 47% 53% 48%;
+    background: radial-gradient(circle at 35% 28%, #b2473b 0%, #8c2f27 46%, #66201b 100%);
+    box-shadow: 0 5px 12px rgba(50,18,10,.38), inset 0 2px 3px rgba(255,205,180,.35), inset 0 -3px 5px rgba(40,10,8,.45), 0 0 0 1px rgba(70,20,15,.35); transform: rotate(-6deg); }
+  .waxSeal::before { content: ""; position: absolute; inset: 6px; border-radius: inherit; border: 1px solid rgba(255,205,180,.24); box-shadow: inset 0 1px 2px rgba(40,10,8,.35); }
+  .waxSeal svg { width: 21px; height: 21px; display: block; fill: currentColor; opacity: .86; filter: drop-shadow(0 1px 0 rgba(60,15,10,.5)); }
+  .letter-foot span { font: 600 8.5px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: rgba(106,82,56,.8); }
+  .polaroid { float: right; width: 122px; margin: 2px 0 10px 14px; padding: 6px 6px 18px; background: #fffdf8; box-shadow: 0 4px 12px rgba(50,35,20,.25); transform: rotate(2.5deg); display: none; }
+  .polaroid.show { display: block; }
+  .polaroid img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #e8dcc6; }
+  .polaroid span { display: block; margin-top: 6px; font: 9px/1 var(--mono); letter-spacing: .15em; text-transform: uppercase; color: #7c6a55; text-align: center; }
+
+  #loading { position: fixed; inset: 0; z-index: 50; background: #05020c; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: #ff9ab6; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; transition: opacity .7s ease; text-align: center; padding: 20px; }
+  #loading b { font-weight: 500; color: rgba(255,255,255,.48); letter-spacing: .1em; text-transform: none; font-size: 11px; }
+  #loading.gone { opacity: 0; pointer-events: none; }
+
+  @media (max-width: 640px) {
+    #brand { left: 16px; top: 16px; align-items: flex-start; font-size: 9px; letter-spacing: .13em; max-width: calc(100vw - 196px); }
+    #brand i { margin-top: 4px; }
+    #brand span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.5; text-wrap: balance; }
+    #badge { right: 16px; top: 14px; font-size: 9.5px; padding: 6px 10px; }
+    #dock { bottom: 12px; gap: 8px; }
+    #hint { font-size: 9.5px; padding: 0 10px; }
+    .pill { padding: 9px 11px 9px 9px; font-size: 10.5px; gap: 5px; }
+    .pill.primary { padding: 9px 13px 9px 10px; }
+    .pill kbd { display: none; }
+    #buttons { gap: 3px; }
+    #reveal { top: 54px; }
+    #headline { font-size: clamp(22px, 6.8vw, 32px); }
+    .card .kicker { gap: 6px; font-size: 9px; letter-spacing: .15em; }
+    .card .kicker::before { width: 12px; }
+    .card .kicker b { font-size: clamp(17px, 4.7vw, 21px); }
+  }
+  @media (max-width: 350px) {
+    #brand { font-size: 8px; letter-spacing: .1em; max-width: calc(100vw - 186px); }
+    .card .kicker { gap: 4px; font-size: 8px; letter-spacing: .08em; }
+    .card .kicker::before { width: 10px; }
+    .card .kicker b { font-size: clamp(14px, 4.7vw, 17px); }
+  }
+  @media (max-height: 540px) {
+    #brand { top: 12px; left: 16px; } #badge { top: 10px; right: 16px; }
+    #reveal { top: 40px; } #headline { font-size: clamp(22px, 5.2vw, 46px); } #subline { margin-top: 4px; font-size: 9px; letter-spacing: .18em; }
+    #dock { bottom: 8px; gap: 5px; } #hint { display: none; }
+    .card-bar { padding-top: 16px; padding-bottom: 6px; }
+    .letter-inner { padding-bottom: 24px; }
+    .card h2 { margin-top: 0; }
+  }
+  /* compact paper: shorter laptop screens and tall phones tighten leading + margins so the whole letter still rests on one sheet */
+  @media (max-height: 820px) and (min-width: 700px) {
+    .card-bar { padding-top: 14px; padding-bottom: 4px; }
+    .letter-inner { padding-bottom: 22px; }
+    .card h2 { margin-bottom: 4px; font-size: clamp(30px, 4.6vw, 40px); }
+    #letterBody p { line-height: 1.30; }
+    .sign { margin-top: 12px; }
+    .sign .sign-name { font-size: clamp(28px, 3.9vw, 34px); }
+    .letter-foot { margin-top: 12px; gap: 6px; }
+    .waxSeal { width: 46px; height: 46px; }
+    .waxSeal svg { width: 19px; height: 19px; }
+  }
+  @media (max-height: 730px) and (min-width: 700px) {
+    .card-bar { padding-top: 12px; padding-bottom: 2px; }
+    .letter-inner { padding-bottom: 10px; }
+    .card h2 { font-size: clamp(26px, 3.8vw, 32px); }
+    #letterBody p { line-height: 1.23; font-size: clamp(20px, 2.8vw, 23.5px); }
+    .sign { margin-top: 6px; }
+    .sign .sign-from { font-size: clamp(17px, 2.3vw, 20px); }
+    .sign .sign-name { font-size: clamp(24px, 3.1vw, 29px); }
+    .letter-foot { margin-top: 6px; gap: 4px; }
+    .waxSeal { width: 36px; height: 36px; }
+    .waxSeal svg { width: 15px; height: 15px; }
+  }
+  @media (max-width: 480px) and (max-height: 860px) {
+    .card-bar { padding-top: 12px; padding-bottom: 4px; }
+    .letter-inner { padding-bottom: 16px; }
+    .card h2 { margin-bottom: 4px; }
+    #letterBody p { line-height: 1.25; }
+    .sign { margin-top: 8px; }
+    .sign .sign-name { font-size: 27px; }
+    .letter-foot { margin-top: 8px; gap: 4px; }
+    .waxSeal { width: 42px; height: 42px; }
+    .waxSeal svg { width: 17px; height: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #headline, #brand i, .pill.attn, .card .kicker i { animation: none; }
+    #reveal, #letter { transition-duration: .01s; transition-delay: 0s; }
+    .card, #letter.open .card { transition: none; }
+    .scroll-rail { transition-duration: .01s; }
+    #cardClose:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Interactive 3D voxel birthday cake with 20 candles, turning slowly"></canvas>
+
+<div id="brand"><i></i><span id="brandTxt">PARA SA BIRTHDAY BOI NA SI DRIETOTOT</span></div>
+<div id="badge"><b id="badgeAge">20</b><span id="badgeTxt">LEVEL UNLOCKED</span></div>
+
+<div id="reveal" aria-live="polite">
+  <h1 id="headline">Para sa Birthday Boi na si Drietotot</h1>
+  <div id="subline">Level 20 unlocked</div>
+</div>
+
+<div id="scrim"></div>
+<div id="dock">
+  <div id="hint">baking a little something&hellip;</div>
+  <div id="buttons">
+    <button class="pill primary" id="btnBlow" title="Blow out the candles (Space)"><svg viewBox="0 0 24 24"><path d="M12 3c2.2 3 4.2 4.9 4.2 8a4.2 4.2 0 0 1-8.4 0c0-1.5.6-2.7 1.6-3.8.2 1.2.9 2 1.7 2.4C11 7.6 11.1 5.4 12 3z"/><path d="M7 20h10"/><path d="M9 17.4V20M15 17.4V20"/></svg><span id="btnBlowTxt">Blow the candles</span><kbd>Space</kbd></button>
+    <button class="pill" id="btnLetter" title="Read your letter (L)"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m3.6 7 8.4 6 8.4-6"/></svg><span>Letter</span><kbd>L</kbd></button>
+    <button class="pill on" id="btnMusic" title="Toggle the birthday tune (M)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></svg><span>Music</span><kbd>M</kbd></button>
+  </div>
+</div>
+
+<div id="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle" aria-hidden="true">
+  <div class="card">
+    <header class="card-bar">
+      <div class="kicker"><span>a letter for</span><b id="letterTo">John Andrie Bael Tan</b></div>
+      <button id="cardClose" type="button" aria-label="Close letter" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="letter-scroll-wrap" id="letterScrollWrap">
+      <div class="letter-scroll" id="letterScroll" tabindex="0" role="region" aria-label="Letter">
+        <div class="letter-inner">
+          <div class="polaroid" id="photoWrap"><img id="photo" alt="a photo of us"><span>us</span></div>
+          <h2 id="letterTitle">Kapatid kong Drietotot,</h2>
+          <div id="letterBody"></div>
+          <div class="sign"><span class="sign-from">&mdash; <span id="letterFrom">pogi mong kaibigan,</span></span><span class="sign-name" id="letterSign">Jude Pogi</span></div>
+          <div class="letter-foot" aria-hidden="true">
+            <div class="waxSeal"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg></div>
+            <span>sealed with a wish</span>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-rail" id="scrollRail" aria-hidden="true"><div class="scroll-thumb" id="scrollThumb"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="loading"><span>baking the birthday cake&hellip;</span><b id="loadCount">warming the oven</b></div>
+
+<script src="glyphs.js"></script>
+<script src="cake.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
